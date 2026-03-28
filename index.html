@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nik Generator Pro</title>
+    <style>
+        :root {
+            --bg: #7fac82;
+            --card: rgba(255, 255, 255, 0.15);
+            --border: rgba(255, 255, 255, 0.25);
+        }
+        body {
+            background-color: var(--bg);
+            background-image: url('https://www.transparenttextures.com/patterns/cubes.png');
+            font-family: sans-serif;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            margin: 0;
+        }
+        h2 { text-transform: uppercase; letter-spacing: 2px; margin-bottom: 20px; }
+        input {
+            width: 100%;
+            max-width: 500px;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            font-size: 18px;
+            margin-bottom: 25px;
+            outline: none;
+            text-align: center;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 900px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 25px 10px;
+            text-align: center;
+            font-size: 19px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 50px;
+        }
+        .card:hover { background: rgba(255, 255, 255, 0.25); transform: translateY(-3px); }
+        .card:active { transform: scale(0.95); }
+        
+        @media (max-width: 700px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+        
+        #toast {
+            visibility: hidden;
+            background: #2d3436;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            position: fixed;
+            bottom: 30px;
+        }
+        #toast.show { visibility: visible; animation: fadein 0.5s; }
+        @keyframes fadein { from {bottom: 0; opacity: 0;} to {bottom: 30px; opacity: 1;} }
+    </style>
+</head>
+<body>
+
+    <h2>NIK GENERATOR</h2>
+    <input type="text" id="inp" placeholder="Ism yozing..." oninput="generate()">
+
+    <div class="grid" id="results"></div>
+    <div id="toast">Nusxalandi! ✅</div>
+
+    <script>
+        // Shriftlarni almashtirish funksiyasi
+        function mapText(text, abc, newAbc) {
+            return text.toLowerCase().split('').map(char => {
+                const index = abc.indexOf(char);
+                return index !== -1 ? newAbc[index] : char;
+            }).join('');
+        }
+
+        const abc = "abcdefghijklmnopqrstuvwxyz";
+        const fonts = {
+            double: "𝕒𝕓𝕔𝕕𝕖𝕗𝕘𝕙𝕚𝕛𝕜𝕝𝕞𝕟𝕠𝕡𝕢𝕣𝕤𝕥𝕦𝕧𝕨𝕩𝕪𝕫",
+            gothic: "𝔞𝔟𝔠𝔡𝔢𝔣𝔤𝔦𝔧𝔨𝔩𝔪𝔫𝔬𝔭𝔮𝔯𝔰𝔱𝔲𝔳𝔴𝔵𝔶𝔷",
+            circle: "ⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩ",
+            bold: "𝗮𝗯𝗰𝗱𝗲𝗳𝗴𝗵𝗶𝗷𝗸𝗹𝗺𝗻𝗼𝗽𝗾𝗿𝘀𝘁𝘂𝘃𝘄𝘅𝘆𝘇",
+            italic: "𝘢𝘣𝘤𝘥𝘦𝘧𝘨𝘩𝘪𝘫𝘬𝘭𝘮𝘯𝘰𝘱𝘲𝘳𝘴𝘵𝘶𝘷𝘸𝘹𝘺𝘻",
+            box: "🄰🄱🄲🄳🄴🄵🄿🄷🄸🄹🄺🄻🄼🄽🄾🄿🅀🅁🅂🅃🅄🅅🅸🅇🅈🆉"
+        };
+
+        function generate() {
+            const val = document.getElementById("inp").value || "nunu";
+            const container = document.getElementById("results");
+            container.innerHTML = "";
+
+            // 1. Ko'rinmas nik (Invisible)
+            addCard("ㅤ", "Ko'rinmas");
+
+            // 2. To'ntarilgan nik
+            const invMap = {"a":"ɐ","b":"q","c":"ɔ","d":"p","e":"ǝ","f":"ɟ","g":"ƃ","h":"ɥ","i":"ı","j":"ɾ","k":"ʞ","l":"l","m":"ɯ","n":"u","o":"o","p":"d","q":"b","r":"ɹ","s":"s","t":"ʇ","u":"n","v":"ʌ","w":"ʍ","x":"x","y":"ʎ","z":"z"};
+            let inverted = val.toLowerCase().split("").map(c => invMap[c] || c).reverse().join("");
+            addCard(inverted);
+
+            // 3. Glitch nik
+            addCard(val.split("").map(c => c + "\u0334\u033F").join(""));
+
+            // 4. Har xil shriftlar
+            addCard(mapText(val, abc, fonts.double));
+            addCard(mapText(val, abc, fonts.gothic));
+            addCard(mapText(val, abc, fonts.circle));
+            addCard(mapText(val, abc, fonts.bold));
+            addCard(mapText(val, abc, fonts.italic));
+            addCard(mapText(val, abc, fonts.box));
+
+            // 5. Simvolli niklar
+            addCard(`亗${val}亗`);
+            addCard(`⚡${val}⚡`);
+            addCard(`〆${val}`);
+            addCard(`꧁${val}꧂`);
+            addCard(`⫷${val}⫸`);
+            addCard(`[${val}]`);
+            addCard(`×${val}×`);
+        }
+
+        function addCard(text, label = "") {
+            const div = document.createElement("div");
+            div.className = "card";
+            div.innerText = label ? `${label} [ ${text} ]` : text;
+            div.onclick = () => {
+                navigator.clipboard.writeText(text);
+                const t = document.getElementById("toast");
+                t.className = "show";
+                setTimeout(() => t.className = "", 2000);
+            };
+            document.getElementById("results").appendChild(div);
+        }
+
+        generate(); // Start
+    </script>
+</body>
+</html>
